@@ -200,7 +200,7 @@ export default function MarkupOverlay({ handle, transform, videoAR, correctionSc
     });
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [state.hidden]);
 
   // Resolve media element from DOM when not passed as prop
   useEffect(() => {
@@ -215,7 +215,7 @@ export default function MarkupOverlay({ handle, transform, videoAR, correctionSc
     });
     mo.observe(el, { childList: true, subtree: true });
     return () => mo.disconnect();
-  }, [mediaElProp]);
+  }, [mediaElProp, state.hidden]);
 
   useEffect(() => {
     setPendingPoints([]);
@@ -630,8 +630,6 @@ export default function MarkupOverlay({ handle, transform, videoAR, correctionSc
           const p1 = vis(line.x1, line.y1);
           const p2 = vis(line.x2, line.y2);
           const isSel = state.selected?.type === 'line' && state.selected.id === line.id;
-          const isHover = state.hovered?.type === 'line' && state.hovered.id === line.id;
-          const isFocus = isSel || isHover;
           const mid = { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 };
           const dx = p2.x - p1.x;
           const dy = p2.y - p1.y;
@@ -657,7 +655,6 @@ export default function MarkupOverlay({ handle, transform, videoAR, correctionSc
           return (
             <g key={line.id}>
               <line x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y} stroke="transparent" strokeWidth={16} style={{ cursor: 'grab' }} />
-              {isFocus && <line x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y} stroke="white" strokeOpacity={0.35} strokeWidth={line.width + 4} strokeLinecap="round" style={{ pointerEvents: 'none' }} />}
               <line x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y} stroke={line.color} strokeWidth={line.width} strokeLinecap="round" style={{ filter: dropShadow, pointerEvents: 'none' }} />
               {lineAngleDeg != null && (
                 <text x={mid.x} y={textY} fill={line.color} fontSize={12} fontWeight="600" textAnchor="middle" dominantBaseline="middle" transform={`rotate(${lineRotationDeg}, ${mid.x}, ${textY})`} style={{ filter: dropShadow, userSelect: 'none', pointerEvents: 'none' }}>
@@ -686,19 +683,11 @@ export default function MarkupOverlay({ handle, transform, videoAR, correctionSc
           const arcPath = angleArcPath(vvx, vp1, vp2, 22);
           const labelPos = angleLabelPos(vvx, vp1, vp2, 42);
           const isSel = state.selected?.type === 'angle' && state.selected.id === angle.id;
-          const isHover = state.hovered?.type === 'angle' && state.hovered.id === angle.id;
-          const isFocus = isSel || isHover;
           const angleStroke = angle.width ?? 2;
           return (
             <g key={angle.id} style={{ filter: dropShadow }}>
               <line x1={vp1.x} y1={vp1.y} x2={vvx.x} y2={vvx.y} stroke="transparent" strokeWidth={16} style={{ cursor: 'grab' }} />
               <line x1={vvx.x} y1={vvx.y} x2={vp2.x} y2={vp2.y} stroke="transparent" strokeWidth={16} style={{ cursor: 'grab' }} />
-              {isFocus && (
-                <>
-                  <line x1={vp1.x} y1={vp1.y} x2={vvx.x} y2={vvx.y} stroke="white" strokeOpacity={0.35} strokeWidth={angleStroke + 4} strokeLinecap="round" style={{ pointerEvents: 'none' }} />
-                  <line x1={vvx.x} y1={vvx.y} x2={vp2.x} y2={vp2.y} stroke="white" strokeOpacity={0.35} strokeWidth={angleStroke + 4} strokeLinecap="round" style={{ pointerEvents: 'none' }} />
-                </>
-              )}
               <line x1={vp1.x} y1={vp1.y} x2={vvx.x} y2={vvx.y} stroke={angle.color} strokeWidth={angleStroke} strokeLinecap="round" style={{ pointerEvents: 'none' }} />
               <line x1={vvx.x} y1={vvx.y} x2={vp2.x} y2={vp2.y} stroke={angle.color} strokeWidth={angleStroke} strokeLinecap="round" style={{ pointerEvents: 'none' }} />
               {arcPath && <path d={arcPath} fill="none" stroke={angle.color} strokeWidth={Math.max(1, angleStroke * 0.75)} style={{ pointerEvents: 'none' }} />}
@@ -893,14 +882,14 @@ export default function MarkupOverlay({ handle, transform, videoAR, correctionSc
           return (
             <>
               {vpts.map((p, i) => <circle key={i} cx={p.x} cy={p.y} r={4} fill={state.activeColor} style={{ filter: dropShadow }} />)}
-              {pendingPoints.length === 1 && hp && <line x1={vpts[0].x} y1={vpts[0].y} x2={hp.x} y2={hp.y} stroke={state.activeColor} strokeWidth={2} strokeDasharray="5 4" opacity={0.75} />}
+              {pendingPoints.length === 1 && hp && <line x1={vpts[0].x} y1={vpts[0].y} x2={hp.x} y2={hp.y} stroke={state.activeColor} strokeWidth={state.lineWidth} strokeDasharray="5 4" opacity={0.75} />}
               {pendingPoints.length === 1 && shiftKey && hoverPoint && <text x={vpts[0].x + 8} y={vpts[0].y - 6} fill={state.activeColor} fontSize={10} style={{ filter: dropShadow, userSelect: 'none' }}>Snap 0° / 45° / 90°</text>}
               {pendingPoints.length === 2 && (
                 <>
-                  <line x1={vpts[0].x} y1={vpts[0].y} x2={vpts[1].x} y2={vpts[1].y} stroke={state.activeColor} strokeWidth={2} strokeLinecap="round" />
+                  <line x1={vpts[0].x} y1={vpts[0].y} x2={vpts[1].x} y2={vpts[1].y} stroke={state.activeColor} strokeWidth={state.lineWidth} strokeLinecap="round" />
                   {hp && (
                     <>
-                      <line x1={vpts[1].x} y1={vpts[1].y} x2={hp.x} y2={hp.y} stroke={state.activeColor} strokeWidth={2} strokeDasharray="5 4" opacity={0.75} />
+                      <line x1={vpts[1].x} y1={vpts[1].y} x2={hp.x} y2={hp.y} stroke={state.activeColor} strokeWidth={state.lineWidth} strokeDasharray="5 4" opacity={0.75} />
                       <text x={vpts[1].x + 10} y={vpts[1].y - 10} fill={state.activeColor} fontSize={13} fontWeight="700" style={{ filter: dropShadow, userSelect: 'none' }}>
                         {calcAngleDeg(vpts[0], vpts[1], hp).toFixed(1)}°
                       </text>

@@ -156,6 +156,8 @@ function VideoControls({
 }
 
 interface OverlayViewProps {
+  blendPosition: number;
+  setBlendPosition: (position: number) => void;
   handle1: VideoPlayerHandle;
   handle2: VideoPlayerHandle;
   camera1: CameraCaptureHandle;
@@ -187,10 +189,9 @@ interface OverlayViewProps {
   updateGrid2?: (g: Partial<GridSettings>) => void;
 }
 
-export default function OverlayView({ handle1, handle2, camera1, camera2, markupHandle1, markupHandle2, activeVideo, onActivate1, onActivate2, onRemoveVideo1, onRemoveVideo2, onDropFile, onTransformChange1, onTransformReset1, onTransformChange2, onTransformReset2, syncTransform, onSyncToggle, onImageAdjustChange1, onImageAdjustReset1, onImageAdjustChange2, onImageAdjustReset2, syncImageAdjust, onSyncImageAdjustToggle, syncGrid, onSyncGridToggle, updateGrid1, updateGrid2 }: OverlayViewProps) {
+export default function OverlayView({ blendPosition, setBlendPosition, handle1, handle2, camera1, camera2, markupHandle1, markupHandle2, activeVideo, onActivate1, onActivate2, onRemoveVideo1, onRemoveVideo2, onDropFile, onTransformChange1, onTransformReset1, onTransformChange2, onTransformReset2, syncTransform, onSyncToggle, onImageAdjustChange1, onImageAdjustReset1, onImageAdjustChange2, onImageAdjustReset2, syncImageAdjust, onSyncImageAdjustToggle, syncGrid, onSyncGridToggle, updateGrid1, updateGrid2 }: OverlayViewProps) {
   const gammaFilterId1 = useId();
   const gammaFilterId2 = useId();
-  const [blendPosition, setBlendPosition] = useState(50);
   const [activePanel1, setActivePanel1] = useState<ToolStripPanel | null>(null);
   const [activePanel2, setActivePanel2] = useState<ToolStripPanel | null>(null);
   const [dragOver, setDragOver] = useState(false);
@@ -317,7 +318,14 @@ export default function OverlayView({ handle1, handle2, camera1, camera2, markup
             <ToolStrip
               side="left"
               active={activePanel1}
-              onActiveChange={setActivePanel1}
+              onActiveChange={(panel) => {
+                setActivePanel1(panel);
+                if (panel === 'grid' || panel === 'line' || panel === 'angle' || panel === 'text') {
+                  onActivate1?.();
+                  setActivePanel2(null);
+                  setBlendPosition(0);
+                }
+              }}
               transformActive={transform1Active}
               adjustActive={adjust1Active}
               gridActive={grid1Active}
@@ -575,7 +583,14 @@ export default function OverlayView({ handle1, handle2, camera1, camera2, markup
             <ToolStrip
               side="right"
               active={activePanel2}
-              onActiveChange={setActivePanel2}
+              onActiveChange={(panel) => {
+                setActivePanel2(panel);
+                if (panel === 'grid' || panel === 'line' || panel === 'angle' || panel === 'text') {
+                  onActivate2?.();
+                  setActivePanel1(null);
+                  setBlendPosition(100);
+                }
+              }}
               transformActive={transform2Active}
               adjustActive={adjust2Active}
               gridActive={grid2Active}
