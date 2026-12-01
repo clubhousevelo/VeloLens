@@ -4,7 +4,6 @@ import { DEFAULT_DISPLAY_DURATION } from '../hooks/useMarkup';
 
 interface MarkupPopupByTypeProps {
   markup: MarkupHandle;
-  inspectOnly?: boolean;
   type: 'grid' | 'line' | 'angle' | 'text';
   /** When provided, used instead of markup.updateGrid for grid panel (enables sync) */
   updateGridOverride?: (g: Partial<GridSettings>) => void;
@@ -90,7 +89,7 @@ function ColorRow({ value, onChange }: { value: string; onChange: (c: string) =>
   );
 }
 
-export default function MarkupPopupByType({ inspectOnly = false, markup, type, updateGridOverride, syncedGrid, onSyncGridToggle }: MarkupPopupByTypeProps) {
+export default function MarkupPopupByType({ markup, type, updateGridOverride, syncedGrid, onSyncGridToggle }: MarkupPopupByTypeProps) {
   const { state, setTool, setSelected, updateGrid, setActiveColor, setLineWidth, setTextSize, removeItem, updateLine, updateAngle, updateText } = markup;
   const gridUpdater = (type === 'grid' && updateGridOverride) ? updateGridOverride : updateGrid;
   const gridOffset = (origin: number) => ((origin % state.grid.spacingPx) + state.grid.spacingPx) % state.grid.spacingPx;
@@ -98,12 +97,11 @@ export default function MarkupPopupByType({ inspectOnly = false, markup, type, u
 
   // Activate drawing tool when popup opens; reset on close/unmount
   useEffect(() => {
-    if (inspectOnly) return;
     setHidden(false);
     if (type === 'grid') setTool('none');
     else setTool(type as 'line' | 'angle' | 'text');
     return () => { setTool('none'); };
-  }, [inspectOnly, type, setTool, setHidden]);
+  }, [type, setTool, setHidden]);
 
   if (type === 'grid') {
     return (
@@ -163,7 +161,7 @@ export default function MarkupPopupByType({ inspectOnly = false, markup, type, u
       <div className={panelClass}>
         <div className={sectionLabel}>Line</div>
         {selLine ? (
-          !inspectOnly && <p className="text-[11px] text-slate-300">Unselect to add new. Click canvas or Unselect above.</p>
+          <p className="text-[11px] text-slate-300">Unselect to add new. Click canvas or Unselect above.</p>
         ) : (
           <p className="text-[11px] text-slate-300">Click two points to draw. <span className="text-slate-400">Shift+Click</span> second point to snap to horizontal, vertical, or 45°.</p>
         )}
@@ -212,7 +210,7 @@ export default function MarkupPopupByType({ inspectOnly = false, markup, type, u
             />
           </div>
         )}
-        {!inspectOnly && state.lines.length > 0 && (
+        {state.lines.length > 0 && (
           <div className="space-y-1 max-h-28 overflow-y-auto">
             {state.lines.map((l, i) => (
               <div key={l.id} onClick={() => setSelected({ type: 'line', id: l.id })} className={`flex items-center justify-between gap-1 px-2 py-1 rounded text-[11px] cursor-pointer ${state.selected?.type === 'line' && state.selected.id === l.id ? 'bg-blue-600/40 text-white' : 'bg-slate-700/50 text-slate-300 hover:bg-slate-700'}`}>
@@ -232,7 +230,7 @@ export default function MarkupPopupByType({ inspectOnly = false, markup, type, u
       <div className={panelClass}>
         <div className={sectionLabel}>Angle</div>
         {selAngle ? (
-          !inspectOnly && <p className="text-[11px] text-slate-300">Unselect to add new. Click canvas or Unselect above.</p>
+          <p className="text-[11px] text-slate-300">Unselect to add new. Click canvas or Unselect above.</p>
         ) : (
           <p className="text-[11px] text-slate-300">Click 3 points: start → vertex → end. <span className="text-slate-400">Shift+Click</span> 2nd or 3rd point to snap to 0° / 45° / 90°.</p>
         )}
@@ -275,7 +273,7 @@ export default function MarkupPopupByType({ inspectOnly = false, markup, type, u
             />
           </div>
         )}
-        {!inspectOnly && state.angles.length > 0 && (
+        {state.angles.length > 0 && (
           <div className="space-y-1 max-h-28 overflow-y-auto">
             {state.angles.map((a) => (
               <div key={a.id} onClick={() => setSelected({ type: 'angle', id: a.id })} className={`flex items-center justify-between gap-1 px-2 py-1 rounded text-[11px] cursor-pointer ${state.selected?.type === 'angle' && state.selected.id === a.id ? 'bg-blue-600/40 text-white' : 'bg-slate-700/50 text-slate-300 hover:bg-slate-700'}`}>
@@ -295,7 +293,7 @@ export default function MarkupPopupByType({ inspectOnly = false, markup, type, u
     <div className={panelClass}>
       <div className={sectionLabel}>Text</div>
       {selText ? (
-        !inspectOnly && <p className="text-[11px] text-slate-300">Unselect to add new. Click canvas or Unselect above.</p>
+        <p className="text-[11px] text-slate-300">Unselect to add new. Click canvas or Unselect above.</p>
       ) : (
         <p className="text-[11px] text-slate-300">Click to place. Double-click to edit content.</p>
       )}
@@ -338,7 +336,7 @@ export default function MarkupPopupByType({ inspectOnly = false, markup, type, u
           <p className="text-[8px] text-slate-400">Drag the <span className="text-slate-300">⊣ handle</span> on the right edge of the text to set wrap width.</p>
         </div>
       )}
-      {!inspectOnly && state.texts.length > 0 && (
+      {state.texts.length > 0 && (
         <div className="space-y-1 max-h-28 overflow-y-auto">
           {state.texts.map((t) => (
             <div key={t.id} onClick={() => setSelected({ type: 'text', id: t.id })} className={`flex items-center justify-between gap-1 px-2 py-1 rounded text-[11px] cursor-pointer truncate ${state.selected?.type === 'text' && state.selected.id === t.id ? 'bg-blue-600/40 text-white' : 'bg-slate-700/50 text-slate-300 hover:bg-slate-700'}`}>

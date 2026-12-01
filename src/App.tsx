@@ -1,6 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import VideoPlayer from './components/VideoPlayer';
-import MarkupManager from './components/MarkupManager';
 import OverlayView from './components/OverlayView';
 import { useVideoPlayer } from './hooks/useVideoPlayer';
 import type { VideoTransform, ImageAdjust } from './hooks/useVideoPlayer';
@@ -32,7 +31,6 @@ export default function App() {
   const [syncImageAdjust, setSyncImageAdjust] = useState(false);
   const [syncGrid, setSyncGrid] = useState(false);
   const [activeVideo, setActiveVideo] = useState<1 | 2>(1);
-  const [blendPosition, setBlendPosition] = useState(50);
 
   const handle1 = useVideoPlayer();
   const handle2 = useVideoPlayer();
@@ -627,8 +625,6 @@ export default function App() {
           ) : (
             <div className="flex-1 min-h-0 flex flex-col">
               <OverlayView
-                blendPosition={blendPosition}
-                setBlendPosition={setBlendPosition}
                 handle1={handle1}
                 handle2={handle2}
                 camera1={camera1}
@@ -662,13 +658,6 @@ export default function App() {
           )}
         </div>
       </main>
-      {(hasAnyVideo || camera1.state.active || camera2.state.active) && <MarkupManager active={activeVideo} clips={[
-        { side: 1, markup: markup1, player: handle1, live: camera1.state.active },
-        { side: 2, markup: markup2, player: handle2, live: camera2.state.active },
-      ]} focus={side => {
-        setActiveVideo(side);
-        if (viewMode !== 'side-by-side') setBlendPosition(side === 1 ? 0 : 100);
-      }} />}
     </div>
   );
 }

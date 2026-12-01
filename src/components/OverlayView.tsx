@@ -156,8 +156,6 @@ function VideoControls({
 }
 
 interface OverlayViewProps {
-  blendPosition: number;
-  setBlendPosition: (position: number) => void;
   handle1: VideoPlayerHandle;
   handle2: VideoPlayerHandle;
   camera1: CameraCaptureHandle;
@@ -189,7 +187,8 @@ interface OverlayViewProps {
   updateGrid2?: (g: Partial<GridSettings>) => void;
 }
 
-export default function OverlayView({ blendPosition, setBlendPosition, handle1, handle2, camera1, camera2, markupHandle1, markupHandle2, activeVideo, onActivate1, onActivate2, onRemoveVideo1, onRemoveVideo2, onDropFile, onTransformChange1, onTransformReset1, onTransformChange2, onTransformReset2, syncTransform, onSyncToggle, onImageAdjustChange1, onImageAdjustReset1, onImageAdjustChange2, onImageAdjustReset2, syncImageAdjust, onSyncImageAdjustToggle, syncGrid, onSyncGridToggle, updateGrid1, updateGrid2 }: OverlayViewProps) {
+export default function OverlayView({ handle1, handle2, camera1, camera2, markupHandle1, markupHandle2, activeVideo, onActivate1, onActivate2, onRemoveVideo1, onRemoveVideo2, onDropFile, onTransformChange1, onTransformReset1, onTransformChange2, onTransformReset2, syncTransform, onSyncToggle, onImageAdjustChange1, onImageAdjustReset1, onImageAdjustChange2, onImageAdjustReset2, syncImageAdjust, onSyncImageAdjustToggle, syncGrid, onSyncGridToggle, updateGrid1, updateGrid2 }: OverlayViewProps) {
+  const [blendPosition, setBlendPosition] = useState(50);
   const gammaFilterId1 = useId();
   const gammaFilterId2 = useId();
   const [activePanel1, setActivePanel1] = useState<ToolStripPanel | null>(null);
